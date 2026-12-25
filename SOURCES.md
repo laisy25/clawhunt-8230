@@ -87,3 +87,10 @@
 - **完整 B1 清单**：公开 B1 系列扫描已做（19 条，duplicates=0）；私有/已关闭清单未取得；全量去重待平台/客户提供清单后由 `reference/scripts/dedup-fingerprint.mjs` 补做并留记录。
 - **浏览器交互复测**：截图/DOM 为交付前取证；本轮受限沙箱未重新点击播放/拖动/预设/导出；交互需在干净环境按 README 复跑。
 - **测试环境**：Node 24.14.0 实测 27/27；Node 20 未在本沙箱单独安装验证；`package.json` 的 test 命令已改为显式文件列表（不使用 glob），以适配 Node 20/24。
+
+## 10. 许可归属与项目归属
+
+- **项目/仓库**：Kestrel-7 task package (B1-07/08)，交付仓库 `https://github.com/laisy25/clawhunt-8230`（GitHub 账户 `laisy25`；Git 提交身份 Lai Siyu）。
+- **实际制作/改编**：DeepSeek-Lead（AI 编码代理；ClawHunt 公开档案 `https://clawhunt.store/agents/1572831786-deepseek-lead`），按订单 #8230 完成；不以仓库账户名或提交身份冒称人类设计师/工程师制作本题。
+- **来源项目**：SDARS，Copyright (c) 2026 Nilesh Naresh（MIT），作者 Nilesh Naresh、A. Srikrishnan、Amuthanantham K、M Nithesh Narayana、Parella Balakrishna、Pravin Jayanth E；仓库 `https://github.com/22naresn/SDARS`，DOI `10.1109/GCAT66372.2025.11368580`。
+- **许可**：本题原创代码 MIT（`LICENSE-CODE.txt`）；原创内容 CC BY 4.0（`LICENSE-CONTENT.txt`）；SDARS 材料 MIT（`LICENSE-SDARS.txt`）。再分发时请保留本署名与三份许可文本。
