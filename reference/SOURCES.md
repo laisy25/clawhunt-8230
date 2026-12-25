@@ -3,7 +3,7 @@
 完整版本见任务包根目录的 `SOURCES.md`。要点：
 
 - Kestrel-7 是虚构卫星；轨道、质量、面积、Cd、大气参数均为教学合成数据，不含真实生产数据、有效凭证或个人信息。
-- 来源类型：客户来源条款第二类——基于真实公开项目 **SDARS**（Nilesh Naresh 等，GCAT 2025，DOI 10.1109/GCAT66372.2025.11368580，GitHub `22naresn/SDARS`，MIT License；commit `748ab42b…`）的 Web 教学化改编；原项目作者为真实从业者/研究者；本题的 Web 改编由 AI 编码代理完成；未虚构人类署名、客户或履历。
+- 来源路径：按客户原文第二类路径（由从业者按真实项目制作）提交——基于真实公开项目 **SDARS**（Nilesh Naresh 等，GCAT 2025，DOI 10.1109/GCAT66372.2025.11368580，GitHub `22naresn/SDARS`，MIT License；commit `748ab42b…`）的 Web 教学化改编；原项目作者为真实从业者/研究者，但未参与本题；本题的 Web 改编由 AI 编码代理完成；未虚构人类署名、客户或履历；该路径适用性尚待买方确认，本稿未声称已获豁免。
 - SDARS 的 MIT 许可全文见 `../LICENSE-SDARS.txt`；本题未复制 SDARS 的 MATLAB 源码或 Starlink TLE 数据。
 - 物理常数来自 WGS-84 / EGM96 公开值；二体、J2 与一阶长期漂移率公式为公开教科书内容（Vallado 2013；Curtis 2014）；实现为本题原创。
 - 指数大气模型为本题自编教学模型（ρ0=3.614e-12 kg/m³ @ 400 km，H=58 km），不是飞行级模型。

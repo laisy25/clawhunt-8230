@@ -2,7 +2,7 @@
 
 零运行时依赖的静态 Web 应用：读取 `data/mission.json`，用 RK4 积分二体 + J2 + 指数大气阻力，交互展示轨道、地面轨迹、高度与角度曲线，并用 7 项数值自检核对解析式、守恒量、收敛性与再入事件。
 
-> Kestrel-7 是虚构卫星；参数为教学合成数据。来源类型：客户来源条款第二类——基于真实公开项目 **SDARS**（Nilesh Naresh 等，GCAT 2025，MIT，GitHub `22naresn/SDARS`）的 Web 教学化改编；原项目作者为真实从业者/研究者，本项目的 Web 改编由 AI 编码代理完成；未虚构人类署名、客户或履历。详细来源与限制见 `../SOURCES.md` 与 `../task/inputs/source-project.md`。
+> Kestrel-7 是虚构卫星；参数为教学合成数据。来源路径：按客户原文第二类路径（由从业者按真实项目制作）提交——基于真实公开项目 **SDARS**（Nilesh Naresh 等，GCAT 2025，MIT，GitHub `22naresn/SDARS`）的 Web 教学化改编；原项目作者为真实从业者/研究者，但未参与本题；本项目的 Web 改编由 AI 编码代理完成；未虚构人类署名、客户或履历。该路径适用性尚待买方确认，本稿未声称已获豁免。详细来源与限制见 `../SOURCES.md` 与 `../task/inputs/source-project.md`。
 
 ## 快速开始
 
@@ -11,7 +11,7 @@
 ```bash
 cd reference
 npm start          # http://127.0.0.1:5173/
-npm test           # 23 项 Node 内置测试
+npm test           # 26 项 Node 内置测试
 npm run verify     # 7 项自检 + 敏感性/插值/确定性/地面轨迹
 ```
 
@@ -26,7 +26,10 @@ npm run verify     # 7 项自检 + 敏感性/插值/确定性/地面轨迹
 - 轨道视图：正交投影的地球 + 经纬网 + 轨道椭圆 + 卫星 + 速度箭头；拖动旋转、方向键旋转、双击/按 `0` 复位；地球背面的卫星被遮挡/弱化。
 - 地面轨迹：等距圆柱投影，经纬网格、±180° 接缝断开、起点/末态/当前位置标记。
 - 定量曲线：高度（瞬时 + 单圈滑动平均）、Ω/ω（单圈滑动平均）、120 km 再入阈值、当前时刻虚线。
-- 数值自检：7 项，含实测值、判据、通过/未通过、`7/7` 摘要与结果校验码；「重新自检」可重跑。
+- 数值自检：7 项，含实测值、判据、通过/未通过、`7/7` 摘要与结果校验码；「重新自检」可重跑。再入项对默认任务使用 119–120 km 严格判据；其他合法输入只检查再入事件发生且末态不高于阈值。
+- 输入校验：8 个字段各自范围校验，外加跨字段近地点校验（`a(1-e)-R⊕ ≥ 120 km`）；150 km + e=0.2 这类近地点落入地球/低于再入阈值的组合会被拒绝并聚焦到偏心率字段。
+- 高度图始终绘制 120 km 再入阈值线（包括 550 km 长期轨道预设）。
+- 测试：`npm test` 使用显式文件列表（4 个测试文件，26 项）以兼容 Node 20/24；在 Node 24.14.0 实测 26/26，Node 20 未在本沙箱单独安装验证。
 - 无障碍：skip link、可见焦点、label、aria、`prefers-reduced-motion` 下不自动播放；正文/次要文本对深色背景对比度 ≥ 4.5:1。
 - 响应式：≥1180 px 双栏（左侧控制 + 右侧舞台），<1180 px 单栏；<680 px 自检表改为逐项卡片式堆叠。
 
@@ -91,9 +94,9 @@ reference/
 ├─ src/
 │  ├─ main.js
 │  ├─ physics/{constants,vector,kepler,forces,integrator,atmosphere}.js
-│  ├─ sim/{simulation,diagnostics,sampling}.js
+│  ├─ sim/{simulation,diagnostics,sampling,validation}.js
 │  └─ ui/{orbit-view,charts,ground-track}.js
-├─ tests/{physics,simulation,static}.test.mjs
+├─ tests/{physics,simulation,static,validation}.test.mjs
 ├─ scripts/{serve,verify,dedup-fingerprint,chrome-shot,chrome-dom,cdp-mobile}.mjs
 ├─ docs/{screenshot.png,screenshot-mobile.png,screenshot-mobile-fold.png,dom.html,verification-report.md,series-dedup-record.json,SHA256SUMS.txt}
 ├─ SOURCES.md

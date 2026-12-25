@@ -6,7 +6,7 @@
   "description": "Reference solution for the Kestrel-7 LEO orbit-decay visual-coding task",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "test": "node --test \"tests/*.test.mjs\"",
+    "test": "node --test tests/physics.test.mjs tests/simulation.test.mjs tests/static.test.mjs tests/validation.test.mjs",
     "verify": "node scripts/verify.mjs"
   },
   "engines": {

@@ -85,7 +85,7 @@
     {
       "id": "F2",
       "dimension": "functional",
-      "question": "8 个参数可编辑；越界输入显示错误、聚焦字段且不重算；合法修改触发重算并刷新全部视图",
+      "question": "8 个参数可编辑；越界输入显示错误、聚焦字段且不重算；跨字段检查近地点必须高于 120 km（如 150 km/e=0.2 被拒绝）；合法修改触发重算并刷新全部视图",
       "check": "输入边界值；检查 form-error 与重算结果",
       "evidence": "src/main.js FIELD_RULES",
       "critical": false

@@ -110,6 +110,7 @@ test('core modules and the four task parts exist', () => {
     '../src/physics/integrator.js',
     '../src/sim/simulation.js',
     '../src/sim/diagnostics.js',
+    '../src/sim/validation.js',
     '../src/ui/orbit-view.js',
     '../src/ui/charts.js',
     '../src/ui/ground-track.js',
@@ -134,6 +135,7 @@ test('core modules and the four task parts exist', () => {
     '../../LICENSE-CONTENT.txt',
     '../../LICENSE-SDARS.txt',
     '../scripts/dedup-fingerprint.mjs',
+    '../tests/validation.test.mjs',
   ];
   for (const file of files) {
     assert.ok(existsSync(new URL(file, import.meta.url)), `missing ${file}`);

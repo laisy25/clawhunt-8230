@@ -294,13 +294,10 @@ function drawChart(svg, options) {
 export function renderAltitudeChart(svg, run) {
   const points = run.samples.map((s) => [s.t / 86400, s.altitudeKm]);
   const meanPoints = movingAverage(points, orbitWindow(run));
-  const reentry = run.summary.stoppedBy === 'reentry';
-  const hLine = reentry
-    ? {
-        y: run.settings.reentryAltitudeKm,
-        label: `再入阈值 ${run.settings.reentryAltitudeKm} km`,
-      }
-    : null;
+  const hLine = {
+    y: run.settings.reentryAltitudeKm,
+    label: `再入阈值 ${run.settings.reentryAltitudeKm} km`,
+  };
   return drawChart(svg, {
     title: '轨道高度 (km)',
     description: `瞬时高度从 ${points[0][1].toFixed(1)} km 变化到 ${points[points.length - 1][1].toFixed(1)} km，共 ${points.length} 个采样点；粗线为单圈滑动平均。`,

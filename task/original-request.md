@@ -1,6 +1,6 @@
 # 原始需求：Kestrel-7 轨道衰减交互展项
 
-> 说明：本题基于真实公开项目 **SDARS**（Satellite Deorbit and Atmospheric Reentry Simulation；作者 Nilesh Naresh 等，GCAT 2025，DOI 10.1109/GCAT66372.2025.11368580，GitHub `22naresn/SDARS`，MIT License）做 **Web 教学化改编**；原项目作者为真实从业者/研究者，本题的改编、实现、测试与文档由本项目 AI 编码代理完成；未虚构客户、人类署名或履历。Kestrel-7 是教学化命名的虚构卫星，所有轨道与大气参数均为教学合成数据，不对应任何真实卫星、真实机构或生产数据；SDARS 的 MATLAB 源码与 Starlink TLE 数据未复制进本题。委托语气用于还原真实工作流。来源详情见 `inputs/source-project.md`。
+> 说明：本题基于真实公开项目 **SDARS**（Satellite Deorbit and Atmospheric Reentry Simulation；作者 Nilesh Naresh 等，GCAT 2025，DOI 10.1109/GCAT66372.2025.11368580，GitHub `22naresn/SDARS`，MIT License）做 **Web 教学化改编**；原项目作者为真实从业者/研究者，但未参与本题；本题的改编、实现、测试与文档由本项目 AI 编码代理完成；未虚构客户、人类署名或履历。Kestrel-7 是教学化命名的虚构卫星，所有轨道与大气参数均为教学合成数据，不对应任何真实卫星、真实机构或生产数据；SDARS 的 MATLAB 源码与 Starlink TLE 数据未复制进本题。来源路径的适用性（AI 编码代理基于真实项目制作本题）尚待买方确认，本稿未声称已获豁免。委托语气用于还原真实工作流。来源详情见 `inputs/source-project.md`。
 
 ## 委托背景
 

@@ -1,6 +1,7 @@
 import { simulate } from './sim/simulation.js';
 import { runDiagnostics } from './sim/diagnostics.js';
 import { interpolateSample } from './sim/sampling.js';
+import { perigeeAltitudeKm, validateOrbitGeometry } from './sim/validation.js';
 import { OrbitView } from './ui/orbit-view.js';
 import { renderAltitudeChart, renderAngleChart } from './ui/charts.js';
 import { renderGroundTrack, updateGroundMarker } from './ui/ground-track.js';
@@ -90,7 +91,12 @@ function updatePerigeePreview() {
     preview.textContent = '–';
     return;
   }
-  preview.textContent = ((radiusKm + altitude) * (1 - eccentricity) - radiusKm).toFixed(1);
+  const perigee = perigeeAltitudeKm(altitude, eccentricity, radiusKm);
+  const reentry = baseMission ? baseMission.simulation.reentryAltitudeKm : 120;
+  preview.textContent =
+    perigee < reentry
+      ? `${perigee.toFixed(1)} km（低于 ${reentry} km 再入阈值）`
+      : `${perigee.toFixed(1)} km`;
 }
 
 function fillForm(next) {
@@ -118,8 +124,18 @@ function readForm() {
     }
   }
 
+  const radiusKm = baseMission.environment.earthRadiusM / 1000;
+  const geometry = validateOrbitGeometry(
+    values,
+    radiusKm,
+    baseMission.simulation.reentryAltitudeKm,
+  );
+  if (!geometry.ok) {
+    showError(geometry.message, geometry.field);
+    return null;
+  }
+
   const next = structuredClone(baseMission);
-  const radiusKm = next.environment.earthRadiusM / 1000;
   next.initial.semiMajorAxisKm = radiusKm + values.altitudeKm;
   next.initial.eccentricity = values.eccentricity;
   next.initial.inclinationDeg = values.inclinationDeg;

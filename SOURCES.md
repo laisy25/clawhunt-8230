@@ -5,7 +5,7 @@
 ## 1. 一句话结论
 
 - **任务与场景**：Kestrel-7 是本题的教学化**虚构**低轨卫星与场景，不对应任何真实卫星、真实机构或真实生产数据。
-- **来源类型（关键）**：按客户来源条款的**第二类**提交——本题基于真实公开项目 **SDARS**（Satellite Deorbit and Atmospheric Reentry Simulation；作者 Nilesh Naresh、A. Srikrishnan、Amuthanantham K、M Nithesh Narayana、Parella Balakrishna、Pravin Jayanth E；GCAT 2025，DOI 10.1109/GCAT66372.2025.11368580；GitHub `22naresn/SDARS`，commit `748ab42b0e230563ef33b66dc1823e624cfee1e0`，MIT License）。SDARS 是真实从业者/研究者制作的公开项目；本题在其项目基础上做 **Web 教学化改编**（J2 + 指数大气、零依赖 JS、可复算自检），改编与实现由本项目的 AI 编码代理完成；未虚构人类署名、客户或履历。原项目与许可证见 `task/inputs/source-project.md`、`LICENSE-SDARS.txt`。非第一类“真实委托脱敏”。
+- **来源路径（关键）**：按客户原文第二类路径（由设计师、前端工程师等从业者按真实项目制作）提交——本题基于真实公开项目 **SDARS**（Satellite Deorbit and Atmospheric Reentry Simulation；作者 Nilesh Naresh、A. Srikrishnan、Amuthanantham K、M Nithesh Narayana、Parella Balakrishna、Pravin Jayanth E；GCAT 2025，DOI 10.1109/GCAT66372.2025.11368580；GitHub `22naresn/SDARS`，commit `748ab42b0e230563ef33b66dc1823e624cfee1e0`，MIT License）的 Web 教学化改编。SDARS 是真实从业者/研究者制作的公开项目，但 SDARS 作者未参与本题；本题的改编、实现、测试与文档由本项目的 AI 编码代理完成；未虚构人类署名、客户或履历。该路径是否被买方接受尚待确认，本稿未声称已获得书面豁免。原项目与许可证见 `task/inputs/source-project.md`、`LICENSE-SDARS.txt`。非第一类“真实委托脱敏”。
 - **代码**：`reference/` 下的全部源码为本题原创，采用 **MIT License**（见 `LICENSE-CODE.txt`）。
 - **内容与数据**：题面、rubric、输入数据、设计稿、截图、验证报告等采用 **CC BY 4.0**（见 `LICENSE-CONTENT.txt`）。
 - **授权范围**：两种许可均允许复制、改编、再分发与商业使用，**包括用于 AI 模型训练与评测**，并允许改写加工；CC BY 4.0 要求保留署名。来源项目 SDARS 的 MIT 许可同样允许这些用途，全文见 `LICENSE-SDARS.txt`。
@@ -79,3 +79,11 @@
 - Kestrel-7 是虚构名称；场景中的卫星、参数、再入时间均为教学演示，不构成对任何真实卫星的预测。
 - 本题来源：真实公开项目 SDARS（作者 Nilesh Naresh、A. Srikrishnan、Amuthanantham K、M Nithesh Narayana、Parella Balakrishna、Pravin Jayanth E；GCAT 2025，DOI 10.1109/GCAT66372.2025.11368580；MIT）；本题是基于 SDARS 的 Web 教学化改编，由本项目的 AI 编码代理完成改编/实现/测试/文档，不代表原作者对本题背书；未虚构人类署名、客户、履历或许可。
 - 本任务包未复制 SDARS 的 MATLAB 代码或 Starlink TLE 数据；公式与常数为公开知识，Web 实现、测试与文档为本题原创。如委托方需要进一步的人类专家复核或专业设计/美学评审，可由委托方指定并另行协商范围与报价。
+
+## 9. 未确认事项与口径
+
+- **来源路径适用性**：客户原文第二类路径要求“由设计师、前端工程师等从业者按真实项目制作”；本题的实际改编、实现、测试与文档由 AI 编码代理完成，SDARS 作者未参与本题。本稿未获得买方书面豁免，未声称已满足该人员条件；该路径是否被买方接受尚待确认。
+- **真实数据口径**：客户难度目标含“带真实数据”；本题使用真实物理常数/公开标准与真实开源项目 SDARS 的工程约束，Kestrel-7 任务参数为教学合成数据，不使用真实卫星 TLE/生产数据。若买方要求真实卫星或大气观测数据，本交付不满足，需另行确认口径。
+- **完整 B1 清单**：公开 B1 系列扫描已做（19 条，duplicates=0）；私有/已关闭清单未取得；全量去重待平台/客户提供清单后由 `reference/scripts/dedup-fingerprint.mjs` 补做并留记录。
+- **浏览器交互复测**：截图/DOM 为交付前取证；本轮受限沙箱未重新点击播放/拖动/预设/导出；交互需在干净环境按 README 复跑。
+- **测试环境**：Node 24.14.0 实测 26/26；Node 20 未在本沙箱单独安装验证；`package.json` 的 test 命令已改为显式文件列表（不使用 glob），以适配 Node 20/24。
