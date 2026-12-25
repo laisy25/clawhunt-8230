@@ -1,0 +1,35 @@
+{
+  "mission": "Kestrel-7",
+  "description": "低轨技术验证星：半长轴高度 330 km、e=0.01、51.6° 倾角，用于轨道衰减与再入演示（教学虚构任务，非真实卫星）",
+  "epoch": "2026-01-01T00:00:00Z",
+  "initial": {
+    "semiMajorAxisKm": 6708.137,
+    "eccentricity": 0.01,
+    "inclinationDeg": 51.6,
+    "raanDeg": 25,
+    "argpDeg": 0,
+    "trueAnomalyDeg": 0
+  },
+  "spacecraft": {
+    "massKg": 120,
+    "areaM2": 6,
+    "dragCoefficient": 2.2
+  },
+  "environment": {
+    "muM3S2": 398600.4418e9,
+    "earthRadiusM": 6378137,
+    "j2": 0.00108262668,
+    "earthRotationRadS": 7.292115e-5
+  },
+  "atmosphere": {
+    "referenceDensityKgM3": 3.614e-12,
+    "referenceAltitudeKm": 400,
+    "scaleHeightKm": 58
+  },
+  "simulation": {
+    "durationDays": 30,
+    "stepsPerOrbit": 256,
+    "sampleIntervalSeconds": 120,
+    "reentryAltitudeKm": 120
+  }
+}

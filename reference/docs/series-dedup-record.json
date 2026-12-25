@@ -1,0 +1,70 @@
+{
+  "task": {
+    "id": 8230,
+    "title": "Kestrel-7 轨道衰减交互展项",
+    "topic": "轨道衰减/再入",
+    "source_project": {
+      "name": "SDARS — Satellite Deorbit and Atmospheric Reentry Simulation",
+      "repo": "https://github.com/22naresn/SDARS",
+      "commit": "748ab42b0e230563ef33b66dc1823e624cfee1e0",
+      "doi": "10.1109/GCAT66372.2025.11368580",
+      "license": "MIT",
+      "authors": "Nilesh Naresh; A. Srikrishnan; Amuthanantham K; M Nithesh Narayana; Parella Balakrishna; Pravin Jayanth E"
+    },
+    "mission_fingerprint": {
+      "initial": {
+        "semiMajorAxisKm": 6708.137,
+        "eccentricity": 0.01,
+        "inclinationDeg": 51.6,
+        "raanDeg": 25,
+        "argpDeg": 0,
+        "trueAnomalyDeg": 0
+      },
+      "spacecraft": { "massKg": 120, "areaM2": 6, "dragCoefficient": 2.2 },
+      "atmosphere": {
+        "referenceDensityKgM3": 3.614e-12,
+        "referenceAltitudeKm": 400,
+        "scaleHeightKm": 58
+      },
+      "simulation": {
+        "durationDays": 30,
+        "stepsPerOrbit": 256,
+        "sampleIntervalSeconds": 120,
+        "reentryAltitudeKm": 120
+      }
+    }
+  },
+  "generated_at": "2026-12-24T16:35:00+08:00",
+  "series_source": "task/inputs/series-public-b1.json",
+  "public_series_scan": {
+    "scanned": 19,
+    "comparisons": [
+      { "id": 8230, "topic": "轨道衰减/再入", "title_jaccard": 0, "topic_jaccard": 1, "same_topic": true, "current": true },
+      { "id": 13804, "topic": "热传导", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 13468, "topic": "抛体运动", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 13475, "topic": "抛体运动", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 8226, "topic": "数据看板", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 8284, "topic": "电商店铺网站", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 8424, "topic": "新闻资讯门户", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 9816, "topic": "平台跳跃游戏", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 10016, "topic": "塔防游戏", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 10714, "topic": "舆情监测看板", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 10823, "topic": "健康指标看板", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 11622, "topic": "加载动画", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 11714, "topic": "图标微交互", "title_jaccard": 0.0196, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 12279, "topic": "产品介绍视频", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 12286, "topic": "产品介绍视频", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 12808, "topic": "3D 产品展示", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 12814, "topic": "3D 产品展示", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 14194, "topic": "设计稿像素级复刻", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false },
+      { "id": 14257, "topic": "三维工程复刻", "title_jaccard": 0, "topic_jaccard": 0, "same_topic": false, "current": false }
+    ],
+    "duplicates_in_scanned_set": [],
+    "note": "ClawHunt 公开队列/任务页只读扫描（2026-12-24）。私有/已关闭任务不在公开集合内；完整 B1 清单由平台/客户提供后，用 reference/scripts/dedup-fingerprint.mjs 复跑并补记。"
+  },
+  "aggregate_sha256": "9330d1eb1bbba339af0a908fab1d2adbfe1a5313f769af8a49042c708ee554d8",
+  "file_count": 48,
+  "hashes_file": "docs/SHA256SUMS.txt",
+  "conclusion": "公开可读的 19 条 B1 Visual Coding 任务中，除本单外 topic 相似度均为 0，标题相似度最高 0.0196，未发现轨道衰减/再入重复题；最接近的物理仿真题为热传导（#13804）与抛体运动（#13468/#13475），场景/模型/数据不同。完整 B1 清单的逐题比对待平台/客户提供后补做。",
+  "reproduce": "cd reference && node scripts/dedup-fingerprint.mjs [--series /path/to/b1-list.json]"
+}

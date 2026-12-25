@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Kestrel-7 低轨卫星轨道衰减控制台：二体 + J2 + 指数大气阻力仿真、地面轨迹与数值自检。"
+    />
+    <title>轨道衰减控制台 · Kestrel-7</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◍</span>
+        <div>
+          <p class="eyebrow">Visual Coding · 物理与工程仿真</p>
+          <h1>轨道衰减控制台 <span class="mission-tag">Kestrel-7</span></h1>
+        </div>
+      </div>
+      <div class="status-pill" id="status" role="status" aria-live="polite">初始化…</div>
+    </header>
+
+    <main id="main" class="layout">
+      <aside class="panel controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">任务参数</h2>
+        <form id="mission-form" novalidate>
+          <div class="field">
+            <label for="altitudeKm">初始半长轴高度 <span class="unit">km</span></label>
+            <input
+              id="altitudeKm"
+              name="altitudeKm"
+              type="number"
+              min="150"
+              max="1200"
+              step="1"
+              value="330"
+              inputmode="decimal"
+            />
+            <p class="hint">
+              a − R⊕；当前近地点约 <span id="perigee-preview">–</span> km
+            </p>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="eccentricity">偏心率 e</label>
+              <input
+                id="eccentricity"
+                name="eccentricity"
+                type="number"
+                min="0"
+                max="0.2"
+                step="0.001"
+                value="0.01"
+                inputmode="decimal"
+              />
+            </div>
+            <div class="field">
+              <label for="inclinationDeg">倾角 <span class="unit">°</span></label>
+              <input
+                id="inclinationDeg"
+                name="inclinationDeg"
+                type="number"
+                min="0"
+                max="180"
+                step="0.1"
+                value="51.6"
+                inputmode="decimal"
+              />
+            </div>
+            <div class="field">
+              <label for="raanDeg">升交点赤经 <span class="unit">°</span></label>
+              <input
+                id="raanDeg"
+                name="raanDeg"
+                type="number"
+                min="0"
+                max="360"
+                step="1"
+                value="25"
+                inputmode="decimal"
+              />
+            </div>
+            <div class="field">
+              <label for="durationDays">仿真时长 <span class="unit">天</span></label>
+              <input
+                id="durationDays"
+                name="durationDays"
+                type="number"
+                min="1"
+                max="60"
+                step="1"
+                value="30"
+                inputmode="numeric"
+              />
+            </div>
+            <div class="field">
+              <label for="massKg">质量 <span class="unit">kg</span></label>
+              <input
+                id="massKg"
+                name="massKg"
+                type="number"
+                min="20"
+                max="1000"
+                step="1"
+                value="120"
+                inputmode="decimal"
+              />
+            </div>
+            <div class="field">
+              <label for="areaM2">迎风面积 <span class="unit">m²</span></label>
+              <input
+                id="areaM2"
+                name="areaM2"
+                type="number"
+                min="0.5"
+                max="50"
+                step="0.1"
+                value="6"
+                inputmode="decimal"
+              />
+            </div>
+            <div class="field">
+              <label for="dragCoefficient">阻力系数 Cd</label>
+              <input
+                id="dragCoefficient"
+                name="dragCoefficient"
+                type="number"
+                min="1"
+                max="3"
+                step="0.05"
+                value="2.2"
+                inputmode="decimal"
+              />
+            </div>
+          </div>
+
+          <button class="primary" type="submit">重新仿真</button>
+          <p class="error" id="form-error" role="alert" hidden></p>
+        </form>
+
+        <div class="presets" role="group" aria-label="预设任务">
+          <button type="button" data-preset="decay">330 km · 衰减演示（约 8 天再入）</button>
+          <button type="button" data-preset="long" title="SDARS 参考工况：260 kg、2.5 m²、Cd 2.2、550 km、10 天">550 km · 长期轨道（10 天窗口）</button>
+        </div>
+
+        <hr />
+
+        <h2>播放控制</h2>
+        <div class="transport">
+          <button id="play-toggle" type="button" aria-pressed="true">暂停</button>
+          <label class="inline" for="speed">
+            速度
+            <select id="speed">
+              <option value="0.1">0.1 天/秒</option>
+              <option value="0.5" selected>0.5 天/秒</option>
+              <option value="2">2 天/秒</option>
+            </select>
+          </label>
+        </div>
+        <label class="sr-only" for="timeline">时间轴</label>
+        <input id="timeline" type="range" min="0" max="1000" step="1" value="0" />
+        <div class="clock-row">
+          <span id="clock">T+ 0.00 天</span>
+          <span id="phase">–</span>
+        </div>
+
+        <div class="export-row">
+          <button id="export-csv" type="button">导出 CSV</button>
+          <button id="export-json" type="button">导出 JSON</button>
+        </div>
+      </aside>
+
+      <div class="stage">
+        <section class="panel orbit-panel" aria-labelledby="orbit-title">
+          <div class="panel-head">
+            <h2 id="orbit-title">惯性轨道视图</h2>
+            <span class="hint">拖动旋转 · 方向键旋转 · 双击/按 0 复位</span>
+          </div>
+          <div class="orbit-wrap">
+            <canvas
+              id="orbit-canvas"
+              width="960"
+              height="620"
+              tabindex="0"
+              role="img"
+              aria-label="地球与卫星轨道的三维正交投影动画；可用方向键旋转视角"
+            ></canvas>
+            <div class="orbit-overlay" aria-hidden="true">
+              <span id="orbit-epoch">T+ 0.00 d</span>
+              <span id="orbit-altitude">高度 – km</span>
+            </div>
+          </div>
+          <dl class="readouts">
+            <div>
+              <dt>当前高度</dt>
+              <dd id="readout-altitude">–</dd>
+            </div>
+            <div>
+              <dt>速度</dt>
+              <dd id="readout-speed">–</dd>
+            </div>
+            <div>
+              <dt>轨道周期</dt>
+              <dd id="readout-period">–</dd>
+            </div>
+            <div>
+              <dt>倾角</dt>
+              <dd id="readout-inclination">–</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel ground-panel" aria-labelledby="ground-title">
+          <div class="panel-head">
+            <h2 id="ground-title">地面轨迹</h2>
+            <span class="hint">等距圆柱投影</span>
+          </div>
+          <svg id="ground-svg" viewBox="0 0 640 320" role="img" aria-label="卫星星下点轨迹"></svg>
+          <p class="footnote" id="ground-note">–</p>
+        </section>
+
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <div class="panel-head">
+            <h2 id="chart-title">定量曲线</h2>
+            <span class="hint">虚线为当前时刻</span>
+          </div>
+          <svg id="alt-chart" viewBox="0 0 640 240" role="img" aria-label="轨道高度随时间变化"></svg>
+          <svg
+            id="angle-chart"
+            viewBox="0 0 640 240"
+            role="img"
+            aria-label="升交点赤经与近地点幅角随时间变化"
+          ></svg>
+        </section>
+
+        <section class="panel verify-panel" aria-labelledby="verify-title">
+          <div class="panel-head">
+            <h2 id="verify-title">数值自检</h2>
+            <button id="verify-run" type="button" class="ghost">重新自检</button>
+          </div>
+          <p class="summary-line" id="verify-summary">–</p>
+          <div class="table-wrap">
+            <table id="verify-table">
+              <thead>
+                <tr>
+                  <th scope="col">检查项</th>
+                  <th scope="col">实测</th>
+                  <th scope="col">判定</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>
+        模型：二体 + J2 + 指数大气阻力，RK4 变步长。参数、公式与许可证见
+        <a href="./SOURCES.md">SOURCES.md</a>。Kestrel-7 为教学虚构任务，非真实卫星。
+      </p>
+    </footer>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

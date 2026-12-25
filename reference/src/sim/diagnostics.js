@@ -1,0 +1,246 @@
+// Reproducible self-checks shown in the UI and used by the test suite.
+// Every item returns a yes/no verdict plus the numbers behind it.
+
+import { simulate } from './simulation.js';
+import {
+  periodFromA,
+  j2SecularRates,
+  stateToElements,
+  elementsToState,
+} from '../physics/kepler.js';
+import { densityKgM3 } from '../physics/atmosphere.js';
+import { DEG, RAD } from '../physics/constants.js';
+import { norm } from '../physics/vector.js';
+
+function linearFit(times, values) {
+  const n = times.length;
+  let sx = 0;
+  let sy = 0;
+  let sxx = 0;
+  let sxy = 0;
+  for (let i = 0; i < n; i += 1) {
+    sx += times[i];
+    sy += values[i];
+    sxx += times[i] * times[i];
+    sxy += times[i] * values[i];
+  }
+  const denominator = n * sxx - sx * sx;
+  const slope = (n * sxy - sx * sy) / denominator;
+  return { slope, intercept: (sy - slope * sx) / n };
+}
+
+function unwrap(radians) {
+  const out = [radians[0]];
+  for (let i = 1; i < radians.length; i += 1) {
+    let delta = radians[i] - radians[i - 1];
+    while (delta > Math.PI) delta -= 2 * Math.PI;
+    while (delta < -Math.PI) delta += 2 * Math.PI;
+    out.push(out[i - 1] + delta);
+  }
+  return out;
+}
+
+function fmt(value, digits = 3) {
+  return Number(value).toExponential(digits);
+}
+
+export function runDiagnostics(mission, options = {}) {
+  const env = mission.environment;
+  const mu = env.muM3S2;
+  const a0 = mission.initial.semiMajorAxisKm * 1000;
+  const e0 = mission.initial.eccentricity;
+  const i0 = mission.initial.inclinationDeg * DEG;
+  const items = [];
+
+  // 1. Kepler: propagate exactly one analytic period with two-body gravity.
+  const period0 = periodFromA(a0, mu);
+  const initial = elementsToState(
+    {
+      a: a0,
+      e: e0,
+      i: i0,
+      raan: mission.initial.raanDeg * DEG,
+      argp: mission.initial.argpDeg * DEG,
+      nu: mission.initial.trueAnomalyDeg * DEG,
+    },
+    mu,
+  );
+  const oneOrbit = simulate(mission, {
+    j2: false,
+    drag: false,
+    durationDays: period0 / 86400,
+    stepsPerOrbit: 512,
+    sampleIntervalSeconds: period0 / 64,
+  });
+  const lastOrbit = oneOrbit.samples[oneOrbit.samples.length - 1];
+  const finalState = [lastOrbit.x, lastOrbit.y, lastOrbit.z, lastOrbit.vx, lastOrbit.vy, lastOrbit.vz];
+  const finalElements = stateToElements(finalState.slice(0, 3), finalState.slice(3), mu);
+  const positionError = norm([
+    lastOrbit.x - initial.r[0],
+    lastOrbit.y - initial.r[1],
+    lastOrbit.z - initial.r[2],
+  ]) / a0;
+  const energyError = Math.abs(
+    (finalElements.energy - oneOrbit.samples[0].energyMJkg * 1e6) / (oneOrbit.samples[0].energyMJkg * 1e6),
+  );
+  const angularError = Math.abs(
+    (finalElements.hMag - oneOrbit.samples[0].hKm2s * 1e6) / (oneOrbit.samples[0].hKm2s * 1e6),
+  );
+  items.push({
+    id: 'kepler',
+    label: '两体单圈回归',
+    detail: '以 512 步/圈积分一个解析周期，检查位置、比能、比角动量漂移',
+    expected: '位置相对误差 < 1e-6，能量/角动量相对漂移 < 1e-9',
+    actual: `位置 ${fmt(positionError)}，能量 ${fmt(energyError)}，角动量 ${fmt(angularError)}`,
+    pass: positionError < 1e-6 && energyError < 1e-9 && angularError < 1e-9,
+    numbers: { periodS: period0, positionError, energyError, angularError },
+  });
+
+  // 2 & 3. J2 secular rates versus first-order analytic formulas.
+  // Near-circular osculating orbits make the argument of perigee ill-defined,
+  // so the rate test uses at least e = 0.01 (the mission itself uses e = 0.01).
+  const testE = Math.max(e0, 0.01);
+  const j2Mission = structuredClone(mission);
+  j2Mission.initial.eccentricity = testE;
+  j2Mission.initial.trueAnomalyDeg = 0;
+  const j2Run = simulate(j2Mission, {
+    j2: true,
+    drag: false,
+    durationDays: 5,
+    stepsPerOrbit: 256,
+    sampleIntervalSeconds: 120,
+  });
+  const times = j2Run.samples.map((s) => s.t);
+  const raan = unwrap(j2Run.samples.map((s) => s.raanDeg * DEG));
+  const argp = unwrap(j2Run.samples.map((s) => s.argpDeg * DEG));
+  const raanFit = linearFit(times, raan);
+  const argpFit = linearFit(times, argp);
+  const analytic = j2SecularRates(a0, testE, i0, mu, env.earthRadiusM, env.j2);
+  const raanError = Math.abs(raanFit.slope - analytic.raanDot) / Math.abs(analytic.raanDot);
+  const argpError = Math.abs(argpFit.slope - analytic.argpDot) / Math.abs(analytic.argpDot);
+  const toDegPerDay = (radPerSec) => radPerSec * RAD * 86400;
+
+  items.push({
+    id: 'raan-rate',
+    label: 'J2 升交点赤经漂移率',
+    detail: `5 天 J2-only 仿真（测试轨道 e=${testE.toFixed(3)}），对展开后的 Ω(t) 做线性拟合，与一阶解析式比较`,
+    expected: '相对误差 < 2%',
+    actual: `仿真 ${toDegPerDay(raanFit.slope).toFixed(4)}°/天，解析 ${toDegPerDay(analytic.raanDot).toFixed(4)}°/天，误差 ${(raanError * 100).toFixed(3)}%`,
+    pass: raanError < 0.02,
+    numbers: { measuredRadS: raanFit.slope, analyticRadS: analytic.raanDot, relativeError: raanError, testE },
+  });
+
+  items.push({
+    id: 'argp-rate',
+    label: 'J2 近地点幅角漂移率',
+    detail: `同上，对 ω(t) 做线性拟合（测试轨道 e=${testE.toFixed(3)}）`,
+    expected: '相对误差 < 2%',
+    actual: `仿真 ${toDegPerDay(argpFit.slope).toFixed(4)}°/天，解析 ${toDegPerDay(analytic.argpDot).toFixed(4)}°/天，误差 ${(argpError * 100).toFixed(3)}%`,
+    pass: argpError < 0.02,
+    numbers: { measuredRadS: argpFit.slope, analyticRadS: analytic.argpDot, relativeError: argpError, testE },
+  });
+
+  // 4. Drag work versus two-body energy change (J2 disabled so the budget is exact).
+  const dragRun = simulate(mission, {
+    j2: false,
+    drag: true,
+    stepsPerOrbit: 256,
+    sampleIntervalSeconds: 300,
+  });
+  const dragFirst = dragRun.samples[0];
+  const dragLast = dragRun.samples[dragRun.samples.length - 1];
+  const deltaEnergy = dragLast.energyMJkg - dragFirst.energyMJkg;
+  const work = dragLast.dragWorkMJkg;
+  const absoluteBudgetError = Math.abs(deltaEnergy - work);
+  const budgetError = absoluteBudgetError / Math.abs(work);
+  items.push({
+    id: 'energy-budget',
+    label: '阻力做功与能量变化',
+    detail: '关闭 J2，比较末态与初态比能之差和积分得到的阻力功',
+    expected: '相对偏差 < 1e-4（|w| 很小时允许绝对偏差 < 1e-4 MJ/kg），且比能下降',
+    actual: `ΔE ${deltaEnergy.toFixed(4)} MJ/kg，阻力功 ${work.toFixed(4)} MJ/kg，相对偏差 ${fmt(budgetError)}，绝对偏差 ${absoluteBudgetError.toExponential(3)} MJ/kg`,
+    pass: (budgetError < 1e-4 || absoluteBudgetError < 1e-4) && deltaEnergy < 0,
+    numbers: {
+      deltaEnergyMJkg: deltaEnergy,
+      dragWorkMJkg: work,
+      relativeError: budgetError,
+      absoluteErrorMJkg: absoluteBudgetError,
+    },
+  });
+
+  // 5. Step-size convergence at a fixed 7-day horizon.
+  const run256 = simulate(mission, {
+    durationDays: 7,
+    stepsPerOrbit: 256,
+    sampleIntervalSeconds: 300,
+  });
+  const run512 = simulate(mission, {
+    durationDays: 7,
+    stepsPerOrbit: 512,
+    sampleIntervalSeconds: 300,
+  });
+  const alt256 = run256.samples[run256.samples.length - 1].altitudeKm;
+  const alt512 = run512.samples[run512.samples.length - 1].altitudeKm;
+  const altitudeDifference = Math.abs(alt256 - alt512);
+  items.push({
+    id: 'convergence',
+    label: '步长收敛（7 天）',
+    detail: '同一任务分别用 256 与 512 步/圈积分 7 天，比较末态高度',
+    expected: '高度差 < 0.05 km',
+    actual: `256 步 ${alt256.toFixed(4)} km，512 步 ${alt512.toFixed(4)} km，差 ${altitudeDifference.toFixed(4)} km`,
+    pass: altitudeDifference < 0.05,
+    numbers: { altitude256Km: alt256, altitude512Km: alt512, differenceKm: altitudeDifference },
+  });
+
+  // 6. Reentry detection (or a clean horizon if the orbit survives).
+  // Reuse the already-computed UI run when available so the digest shown in
+  // the self-check panel matches the run displayed on screen.
+  const main = options.mainRun ?? simulate(mission);
+  const reentryThreshold = mission.simulation.reentryAltitudeKm;
+  const mainLast = main.samples[main.samples.length - 1];
+  const reentryPass =
+    main.summary.stoppedBy === 'reentry'
+      ? mainLast.altitudeKm <= reentryThreshold && mainLast.altitudeKm >= reentryThreshold - 1
+      : mainLast.altitudeKm > reentryThreshold;
+  items.push({
+    id: 'reentry',
+    label: '再入事件判定',
+    detail: `以 ${reentryThreshold} km 为阈值，检查停止条件与事件时刻`,
+    expected: `再入时末态高度落在 ${reentryThreshold - 1}–${reentryThreshold} km；未再入时高于阈值`,
+    actual:
+      main.summary.stoppedBy === 'reentry'
+        ? `T+${main.summary.reentryTimeDays.toFixed(3)} 天再入，末态 ${mainLast.altitudeKm.toFixed(3)} km`
+        : `${mission.simulation.durationDays} 天内未再入，末态 ${mainLast.altitudeKm.toFixed(2)} km`,
+    pass: reentryPass,
+    numbers: {
+      stoppedBy: main.summary.stoppedBy,
+      reentryTimeDays: main.summary.reentryTimeDays,
+      finalAltitudeKm: mainLast.altitudeKm,
+    },
+  });
+
+  // 7. Atmosphere model wiring.
+  const rho400 = densityKgM3(400_000, mission.atmosphere);
+  const rho340 = densityKgM3(340_000, mission.atmosphere);
+  const rho340Expected =
+    mission.atmosphere.referenceDensityKgM3 *
+    Math.exp(-((340 - mission.atmosphere.referenceAltitudeKm) * 1000) / (mission.atmosphere.scaleHeightKm * 1000));
+  const atmosphereError =
+    Math.abs(rho400 - mission.atmosphere.referenceDensityKgM3) / mission.atmosphere.referenceDensityKgM3 +
+    Math.abs(rho340 - rho340Expected) / rho340Expected;
+  items.push({
+    id: 'atmosphere',
+    label: '指数大气模型',
+    detail: '检查 400 km 与 340 km 的密度是否等于 rho0 与解析外推值',
+    expected: '相对误差 < 1e-12',
+    actual: `400 km ${fmt(rho400)} kg/m³，340 km ${fmt(rho340)} kg/m³`,
+    pass: atmosphereError < 1e-12,
+    numbers: { rho400, rho340, relativeError: atmosphereError },
+  });
+
+  return {
+    items,
+    allPass: items.every((item) => item.pass),
+    main,
+  };
+}
