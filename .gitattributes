@@ -1,0 +1,3 @@
+# Preserve byte-exact content so reference/docs/SHA256SUMS.txt remains verifiable
+# on checkouts on Windows and other platforms.
+* -text
