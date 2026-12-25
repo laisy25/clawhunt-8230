@@ -12,7 +12,8 @@
 cd reference
 npm start          # http://127.0.0.1:5173/
 npm test           # 27 项 Node 内置测试
-npm run verify     # 7 项自检 + 敏感性/插值/确定性/地面轨迹（--write 更新 docs/verification-report.md）
+npm run verify     # 7 项自检 + 敏感性/插值/确定性/地面轨迹（打印）
+node scripts/verify.mjs --write   # 同时更新 docs/verification-report.md
 ```
 
 - 指定时刻复现：`http://127.0.0.1:5173/?t=4&paused=1`（T+4.00 天，暂停）。
