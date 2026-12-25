@@ -6,7 +6,7 @@
 
 我们正在筹备一个面向青少年与亲子观众的航天科普展项，主题是「低轨卫星为什么不会永远飞下去」。展项里有一台触摸屏和一台桌面显示器，观众可以改变卫星的高度、倾角、质量、迎风面积和阻力系数，观察轨道如何衰减、什么时候再入，以及地球扁率如何让轨道面慢慢转动。
 
-我们已经准备好一组虚构任务数据 `inputs/mission.json`、一份物理常数与公式说明 `inputs/constants-and-formulas.md`、一张版式线框 `inputs/design-mock.svg`、一份来源说明 `inputs/source-project.md`。请据此制作一个可运行、可交互、可渲染的网页作品。项目要能在一个干净环境里启动和测试；验收会按 `rubric.md` 逐项进行。
+我们已经准备好一组虚构任务数据 `inputs/mission.json`、一份物理常数与公式说明 `inputs/constants-and-formulas.md`、一张版式线框 `inputs/design-mock.svg`、一份来源说明 `inputs/source-project.md`。请据此制作一个可运行、可交互、可渲染的网页作品。项目要能在一个干净环境里启动和测试；验收会按评分者持有的 rubric 逐项进行（rubric 供评分者，不随题面提供给被测模型）。
 
 ## 需求演进记录（委托内变更）
 
@@ -86,4 +86,4 @@
 
 ## 验收方式
 
-按 `rubric.md` 逐项判「是/否」。量化项以 `npm test` / `npm run verify` / 自检面板的实测值为准；视觉项以截图和实际页面为准；功能项以实际操作或 DOM 快照为准。`rubric.md` 中的判据是本次委托的验收口径，不另行加码。
+评分者按 rubric 逐项判「是/否」（rubric 供评分者，不随题面提供给被测模型）。量化项以 `npm test` / `npm run verify` / 自检面板的实测值为准；视觉项以截图和实际页面为准；功能项以实际操作或 DOM 快照为准。rubric 中的判据是本次委托的验收口径，不另行加码。

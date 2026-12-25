@@ -62,7 +62,7 @@
     "duplicates_in_scanned_set": [],
     "note": "ClawHunt 公开队列/任务页只读扫描（2026-12-24）。私有/已关闭任务不在公开集合内；完整 B1 清单由平台/客户提供后，用 reference/scripts/dedup-fingerprint.mjs 复跑并补记。"
   },
-  "aggregate_sha256": "dbede555d7abd3cafdaf552ebf628198f30c452b6ddadd93f0b80ae259642439",
+  "aggregate_sha256": "481f08302521e884e7601308a9aaaa114550b783c4a6ebdf4b932e77b361b1cc",
   "file_count": 50,
   "hashes_file": "docs/SHA256SUMS.txt",
   "conclusion": "公开可读的 19 条 B1 Visual Coding 任务中，除本单外 topic 相似度均为 0，标题相似度最高 0.0196，未发现轨道衰减/再入重复题；最接近的物理仿真题为热传导（#13804）与抛体运动（#13468/#13475），场景/模型/数据不同。完整 B1 清单的逐题比对待平台/客户提供后补做。",
