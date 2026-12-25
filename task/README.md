@@ -31,8 +31,8 @@
 ```bash
 cd ../reference
 npm start          # http://127.0.0.1:5173/
-npm test           # 26 项，零依赖
-npm run verify     # 7 项自检 + 附加检查
+npm test           # 27 项，零依赖
+npm run verify     # 7 项自检 + 附加检查（--write 更新 docs/verification-report.md）
 ```
 
 Node ≥ 20；无需 `npm install`。指定时刻复现：`http://127.0.0.1:5173/?t=4&paused=1`。

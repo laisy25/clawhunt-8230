@@ -120,47 +120,67 @@ export function runDiagnostics(mission, options = {}) {
   });
 
   // 2 & 3. J2 secular rates versus first-order analytic formulas.
-  // Near-circular osculating orbits make the argument of perigee ill-defined,
-  // so the rate test uses at least e = 0.01 (the mission itself uses e = 0.01).
-  const testE = Math.max(e0, 0.01);
-  const j2Mission = structuredClone(mission);
-  j2Mission.initial.eccentricity = testE;
-  j2Mission.initial.trueAnomalyDeg = 0;
-  const j2Run = simulate(j2Mission, {
+  // M2 requires the RAAN rate to be measured on the task orbit.  The argument
+  // of perigee is ill-defined for a near-circular osculating orbit, so only
+  // the argp test may use the e=0.01 test orbit when mission e < 0.01.
+  const raanTestE = e0;
+  const argpTestE = Math.max(e0, 0.01);
+  const raanMission = structuredClone(mission);
+  raanMission.initial.trueAnomalyDeg = 0;
+  const argpMission = structuredClone(mission);
+  argpMission.initial.eccentricity = argpTestE;
+  argpMission.initial.trueAnomalyDeg = 0;
+
+  const raanRun = simulate(raanMission, {
     j2: true,
     drag: false,
     durationDays: 5,
     stepsPerOrbit: 256,
     sampleIntervalSeconds: 120,
   });
-  const times = j2Run.samples.map((s) => s.t);
-  const raan = unwrap(j2Run.samples.map((s) => s.raanDeg * DEG));
-  const argp = unwrap(j2Run.samples.map((s) => s.argpDeg * DEG));
-  const raanFit = linearFit(times, raan);
-  const argpFit = linearFit(times, argp);
-  const analytic = j2SecularRates(a0, testE, i0, mu, env.earthRadiusM, env.j2);
-  const raanError = Math.abs(raanFit.slope - analytic.raanDot) / Math.abs(analytic.raanDot);
-  const argpError = Math.abs(argpFit.slope - analytic.argpDot) / Math.abs(analytic.argpDot);
+  const argpRun = simulate(argpMission, {
+    j2: true,
+    drag: false,
+    durationDays: 5,
+    stepsPerOrbit: 256,
+    sampleIntervalSeconds: 120,
+  });
+  const raanTimes = raanRun.samples.map((s) => s.t);
+  const argpTimes = argpRun.samples.map((s) => s.t);
+  const raan = unwrap(raanRun.samples.map((s) => s.raanDeg * DEG));
+  const argp = unwrap(argpRun.samples.map((s) => s.argpDeg * DEG));
+  const raanFit = linearFit(raanTimes, raan);
+  const argpFit = linearFit(argpTimes, argp);
+  const raanAnalytic = j2SecularRates(a0, raanTestE, i0, mu, env.earthRadiusM, env.j2);
+  const argpAnalytic = j2SecularRates(a0, argpTestE, i0, mu, env.earthRadiusM, env.j2);
+  const raanError = Math.abs(raanFit.slope - raanAnalytic.raanDot) / Math.abs(raanAnalytic.raanDot);
+  const argpError = Math.abs(argpFit.slope - argpAnalytic.argpDot) / Math.abs(argpAnalytic.argpDot);
   const toDegPerDay = (radPerSec) => radPerSec * RAD * 86400;
 
   items.push({
     id: 'raan-rate',
     label: 'J2 升交点赤经漂移率',
-    detail: `5 天 J2-only 仿真（测试轨道 e=${testE.toFixed(3)}），对展开后的 Ω(t) 做线性拟合，与一阶解析式比较`,
+    detail:
+      e0 < 0.01
+        ? `5 天 J2-only 仿真（任务轨道 e=${e0.toFixed(3)}），对展开后的 Ω(t) 做线性拟合，与一阶解析式比较`
+        : `5 天 J2-only 仿真（测试轨道 e=${raanTestE.toFixed(3)}），对展开后的 Ω(t) 做线性拟合，与一阶解析式比较`,
     expected: '相对误差 < 2%',
-    actual: `仿真 ${toDegPerDay(raanFit.slope).toFixed(4)}°/天，解析 ${toDegPerDay(analytic.raanDot).toFixed(4)}°/天，误差 ${(raanError * 100).toFixed(3)}%`,
+    actual: `仿真 ${toDegPerDay(raanFit.slope).toFixed(4)}°/天，解析 ${toDegPerDay(raanAnalytic.raanDot).toFixed(4)}°/天，误差 ${(raanError * 100).toFixed(3)}%`,
     pass: raanError < 0.02,
-    numbers: { measuredRadS: raanFit.slope, analyticRadS: analytic.raanDot, relativeError: raanError, testE },
+    numbers: { measuredRadS: raanFit.slope, analyticRadS: raanAnalytic.raanDot, relativeError: raanError, testE: raanTestE },
   });
 
   items.push({
     id: 'argp-rate',
     label: 'J2 近地点幅角漂移率',
-    detail: `同上，对 ω(t) 做线性拟合（测试轨道 e=${testE.toFixed(3)}）`,
+    detail:
+      e0 < 0.01
+        ? `任务 e<0.01，改用 e=${argpTestE.toFixed(3)} 测试轨道；对 ω(t) 做线性拟合，与一阶解析式比较`
+        : `同上，对 ω(t) 做线性拟合（测试轨道 e=${argpTestE.toFixed(3)}）`,
     expected: '相对误差 < 2%',
-    actual: `仿真 ${toDegPerDay(argpFit.slope).toFixed(4)}°/天，解析 ${toDegPerDay(analytic.argpDot).toFixed(4)}°/天，误差 ${(argpError * 100).toFixed(3)}%`,
+    actual: `仿真 ${toDegPerDay(argpFit.slope).toFixed(4)}°/天，解析 ${toDegPerDay(argpAnalytic.argpDot).toFixed(4)}°/天，误差 ${(argpError * 100).toFixed(3)}%`,
     pass: argpError < 0.02,
-    numbers: { measuredRadS: argpFit.slope, analyticRadS: analytic.argpDot, relativeError: argpError, testE },
+    numbers: { measuredRadS: argpFit.slope, analyticRadS: argpAnalytic.argpDot, relativeError: argpError, testE: argpTestE },
   });
 
   // 4. Drag work versus two-body energy change (J2 disabled so the budget is exact).
@@ -236,13 +256,15 @@ export function runDiagnostics(mission, options = {}) {
   items.push({
     id: 'reentry',
     label: '再入事件判定',
-    detail: `以 ${reentryThreshold} km 为阈值，检查停止条件与事件时刻；默认任务采用 ${reentryThreshold - 1}–${reentryThreshold} km 严格判据，其他输入只检查事件发生且末态不高于阈值`,
+    detail: defaultMission
+      ? `以 ${reentryThreshold} km 为阈值，检查停止条件与事件时刻`
+      : `以 ${reentryThreshold} km 为阈值，检查停止条件与事件时刻；非默认输入只检查事件发生且末态不高于阈值`,
     expected: defaultMission
       ? `再入时末态高度落在 ${reentryThreshold - 1}–${reentryThreshold} km；未再入时高于阈值`
       : `再入时末态低于 ${reentryThreshold} km；未再入时高于阈值`,
     actual:
       main.summary.stoppedBy === 'reentry'
-        ? `T+${main.summary.reentryTimeDays.toFixed(3)} 天再入，末态 ${mainLast.altitudeKm.toFixed(3)} km${defaultMission ? '（默认任务）' : ''}`
+        ? `T+${main.summary.reentryTimeDays.toFixed(3)} 天再入，末态 ${mainLast.altitudeKm.toFixed(3)} km`
         : `${mission.simulation.durationDays} 天内未再入，末态 ${mainLast.altitudeKm.toFixed(2)} km`,
     pass: reentryPass,
     numbers: {

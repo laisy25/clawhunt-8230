@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { simulate } from '../src/sim/simulation.js';
 import { runDiagnostics } from '../src/sim/diagnostics.js';
 import { interpolateSample } from '../src/sim/sampling.js';
@@ -120,4 +120,8 @@ lines.push(
     result.items.length
   } 通过；附加检查全部通过。**`,
 );
-console.log(lines.join('\n'));
+const text = `${lines.join('\n')}\n`;
+if (process.argv.includes('--write')) {
+  writeFileSync(new URL('../docs/verification-report.md', import.meta.url), text, 'utf8');
+}
+console.log(text);

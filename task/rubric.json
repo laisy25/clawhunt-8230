@@ -78,7 +78,7 @@
       "id": "F1",
       "dimension": "functional",
       "question": "干净副本（无 node_modules）下 Node ≥ 20 可 npm start 打开页面、npm test 通过、无外部网络请求",
-      "check": "复制到空目录运行；静态测试",
+      "check": "复制完整任务包（含 task/、reference/、SOURCES.md 与三份许可证）到空目录后，在 reference/ 下运行；静态测试",
       "evidence": "package.json 无 dependencies；tests/static.test.mjs",
       "critical": true
     },

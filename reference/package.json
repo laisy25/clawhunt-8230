@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "node --test tests/physics.test.mjs tests/simulation.test.mjs tests/static.test.mjs tests/validation.test.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs --write"
   },
   "engines": {
     "node": ">=20"

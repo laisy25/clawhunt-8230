@@ -95,8 +95,8 @@ function updatePerigeePreview() {
   const reentry = baseMission ? baseMission.simulation.reentryAltitudeKm : 120;
   preview.textContent =
     perigee < reentry
-      ? `${perigee.toFixed(1)} km（低于 ${reentry} km 再入阈值）`
-      : `${perigee.toFixed(1)} km`;
+      ? `${perigee.toFixed(1)}（低于 ${reentry} km 再入阈值）`
+      : perigee.toFixed(1);
 }
 
 function fillForm(next) {

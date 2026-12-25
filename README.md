@@ -53,8 +53,8 @@
 ```bash
 cd reference
 npm start          # http://127.0.0.1:5173/
-npm test           # 26 项 Node 内置测试，零依赖
-npm run verify     # 7 项自检 + 敏感性/插值/确定性/地面轨迹
+npm test           # 27 项 Node 内置测试，零依赖
+npm run verify     # 7 项自检 + 敏感性/插值/确定性/地面轨迹，并更新 docs/verification-report.md
 ```
 
 - 指定时刻复现：`http://127.0.0.1:5173/?t=4&paused=1`（T+4.00 天，暂停）。
@@ -63,10 +63,10 @@ npm run verify     # 7 项自检 + 敏感性/插值/确定性/地面轨迹
 
 ## 验证结果
 
-- `npm test`：**26 项通过、0 失败**（Node 24.14.0）。覆盖二体/J2/阻力公式、J2 加速度有限差分、元素往返、单圈回归、J2 长期漂移、能量收支、步长收敛、Hermite 插值、确定性、静态检查、rubric 结构，以及新增的跨字段近地点校验与高阻力非默认输入的再入自检回归。
+- `npm test`：**27 项通过、0 失败**（Node 24.14.0）。覆盖二体/J2/阻力公式、J2 加速度有限差分、元素往返、单圈回归、J2 长期漂移、能量收支、步长收敛、Hermite 插值、确定性、静态检查、rubric 结构，以及新增的跨字段近地点校验、高阻力非默认输入的再入自检回归和近圆轨道 Ω̇/ω̇ 测试轨道区分。
 - `npm run verify`：**7/7 自检通过**；默认任务 **T+7.8594 天再入**，末态 119.926 km；两体位置误差 3.428e-9；J2 Ω̇/ω̇ 误差 **0.451% / 0.683%**；256 vs 512 步收敛差 **0.0187 km**；能量相对偏差 **7.633e-6**；插值最大差 **0.0065–0.0068 km**；敏感性 3.9284 / 5.7904 / 15.7228 天（基线 7.8594）。
 - 浏览器：`?t=4&paused=1` 下 DOM 显示 `T+ 4.00 天`、`318.6 km`、`7/7 项通过`、校验码 `efee1134`；桌面 1440 与移动 390 宽无横向溢出（`innerWidth = scrollWidth = 1440/390`）；390 宽自检表为卡片式堆叠。
-- 证据：`reference/docs/screenshot.png`、`screenshot-mobile.png`、`screenshot-mobile-fold.png`、`dom.html`、`verification-report.md`、`series-dedup-record.json`、`SHA256SUMS.txt`。26/26 与 7/7 是交付方可复跑的自测，不是第三方认证；第三方可在干净环境复跑。截图/DOM 为交付前取证；本轮受限沙箱未重新点击播放/拖动/预设/导出，交互请在干净环境按 README 复跑。
+- 证据：`reference/docs/screenshot.png`、`screenshot-mobile.png`、`screenshot-mobile-fold.png`、`dom.html`、`verification-report.md`、`series-dedup-record.json`、`SHA256SUMS.txt`。27/27 与 7/7 是交付方可复跑的自测，不是第三方认证；第三方可在干净环境复跑。截图/DOM 为交付前取证；默认任务的可见输出与当前版本一致（本提交改动只影响非法几何输入、非默认再入自检和近圆轨道的 J2 测试轨道）；本轮受限沙箱未重新点击播放/拖动/预设/导出，交互请在干净环境按 README 复跑。
 - 来源项目：`task/inputs/source-project.md` 记录 SDARS 的作者、论文 DOI、仓库、commit 与 MIT 许可；`LICENSE-SDARS.txt` 附原许可全文。本题是 SDARS 的 Web 教学化改编（J2 + 指数大气 + 可复算自检），未复制其 MATLAB 源码或 Starlink TLE 数据。
 - 系列去重：公开 B1 系列只读扫描 19 条（含本单），与 18 条其他任务的 topic 相似度均为 0，标题相似度最高 0.0196，duplicates=0；`reference/scripts/dedup-fingerprint.mjs` 可对完整清单复跑。公开扫描不代表私有/已关闭任务的全量比对；完整 B1 清单由平台/客户提供后补做逐题比对并留记录。
 - 哈希版本：投标/中标承诺中的旧聚合值 `88e7f3ff…` 对应中标前版本；交付版因补充 SDARS 来源、`.gitattributes` 行尾保护与本次工程修复更新，当前值以 `reference/docs/SHA256SUMS.txt` 和 `reference/docs/series-dedup-record.json` 为准。
@@ -93,7 +93,7 @@ npm run verify     # 7 项自检 + 敏感性/插值/确定性/地面轨迹
 - 真实数据口径：客户难度目标含“带真实数据”；本题使用真实物理常数/公开标准与真实开源项目 SDARS 的工程约束，任务参数为教学合成数据，不使用真实卫星 TLE/生产数据；如买方要求真实卫星/大气观测数据，本交付不满足。
 - 完整 B1 清单：公开扫描已做；私有/已关闭清单未取得；全量去重待平台/客户提供清单后补做。
 - 交互复测：截图/DOM 为交付前取证；本轮受限沙箱未重新点击播放/拖动/预设/导出；请在干净环境按 README 复跑。
-- 测试环境：Node 24.14.0 实测 26/26；Node 20 未在本沙箱安装验证；`npm test` 使用显式文件列表以适配 Node 20/24。
+- 测试环境：Node 24.14.0 实测 27/27；Node 20 未在本沙箱安装验证；`npm test` 使用显式文件列表以适配 Node 20/24。
 
 ## 许可
 

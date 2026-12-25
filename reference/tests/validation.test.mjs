@@ -65,3 +65,18 @@ test('a valid high-drag non-default mission still passes the reentry event check
   assert.equal(reentry.pass, true, reentry.actual);
   assert.equal(reentry.numbers.defaultMission, false);
 });
+
+test('near-circular mission uses the task orbit for RAAN and e=0.01 test orbit for argp', () => {
+  const circular = structuredClone(mission);
+  circular.initial.eccentricity = 0;
+
+  const diagnostics = runDiagnostics(circular);
+  const raan = diagnostics.items.find((item) => item.id === 'raan-rate');
+  const argp = diagnostics.items.find((item) => item.id === 'argp-rate');
+  assert.ok(raan, 'raan item exists');
+  assert.ok(argp, 'argp item exists');
+  assert.equal(raan.pass, true, raan.actual);
+  assert.equal(raan.numbers.testE, 0);
+  assert.equal(argp.pass, true, argp.actual);
+  assert.equal(argp.numbers.testE, 0.01);
+});

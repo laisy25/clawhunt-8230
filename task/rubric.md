@@ -25,7 +25,7 @@
 
 | ID | 判「是」的条件（否则为否） | 检查方法 | 参考证据 |
 | --- | --- | --- | --- |
-| F1 | 干净副本（无 `node_modules`）下，Node ≥ 20，`npm start` 能在 `http://127.0.0.1:5173/` 打开页面，`npm test` 通过，且页面无外部网络请求 | 复制 `reference/` 到空目录后运行；查看 Network/静态检查 | `package.json` 无 `dependencies`；`tests/static.test.mjs` |
+| F1 | 干净副本（无 `node_modules`）下，Node ≥ 20，`npm start` 能在 `http://127.0.0.1:5173/` 打开页面，`npm test` 通过，且页面无外部网络请求 | 复制完整任务包（含 `task/`、`reference/`、`SOURCES.md` 与三份许可证）到空目录后，在 `reference/` 下运行；查看 Network/静态检查 | `package.json` 无 `dependencies`；`tests/static.test.mjs` |
 | F2 | 8 个参数（半长轴高度、e、i、Ω、质量、面积、Cd、时长）可编辑；越界输入（如高度 100 km、质量 0）显示明确错误、聚焦出错字段且不启动仿真；跨字段检查近地点必须高于 120 km（低高度 + 大偏心率如 150 km/e=0.2 必须被拒绝）；合法修改触发重算并刷新全部视图 | 输入边界值；检查 `form-error` 与重算结果；复跑 `tests/validation.test.mjs` | `src/main.js` 的 `FIELD_RULES`；`src/sim/validation.js`；`tests/validation.test.mjs` |
 | F3 | 两个预设可用：`330 km · 衰减演示` 得到约 7.86 天再入；`550 km · 长期轨道`（SDARS 参考工况：260 kg、2.5 m²、Cd 2.2）在 10 天内不再入；切换后轨道、曲线、轨迹、自检都更新 | 点击预设；读状态与图表 | 状态胶囊；`simulate` 结果 |
 | F4 | 播放/暂停、速度切换、时间轴拖动有效；T+4.00 天的读数与仿真插值一致（高度 318.6 km、速度 7.69 km/s、周期 90.1 min） | `?t=4&paused=1` 读 DOM；手动拖动时间轴 | `docs/dom.html` |
